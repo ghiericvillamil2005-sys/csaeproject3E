@@ -30,14 +30,13 @@
         <!-- NAVIGATION BAR -->
         <nav class="navbar" aria-label="Main navigation">
             <ul>
-                <li><a href="#">HOME</a></li>
-                <li><a href="#">ABOUT</a></li>
-                <li><a href="#">PROGRAM</a></li>
-                <li><a href="#">COMMUNITY</a></li>
-                <li><a href="#">ANNOUNCEMENT</a></li>
-                <li><a href="#">ENROLLMENT</a></li>
-                <li><a href="#">CONTACT US</a></li>
-                <li><a href="#">LOG IN</a></li>
+                <li><a href="#home">HOME</a></li>
+                <li><a href="#about">ABOUT</a></li>
+                <li><a href="#program">PROGRAM</a></li>
+                <li><a href="#community">COMMUNITY</a></li>
+                <li><a href="#announcements">ANNOUNCEMENT</a></li>
+                <li><a href="#deadlines">ENROLLMENT</a></li>
+                <li><a href="#contact">CONTACT US</a></li>
             </ul>
         </nav>
 
@@ -46,19 +45,29 @@
     <!-- MAIN CONTENT -->
     <main class="container">
 
-        <!-- CAMPUS NOTICE -->
-        <section class="campus-notice">
+        <section class="content" id="home">
+            <h2>Home</h2>
+            <p class="section-description">
+                Welcome to the STNHS campus page. Find school information,
+                academic programs, community updates, announcements, important
+                dates, and a way to send an inquiry from this page.
+            </p>
+        </section>
 
-            <h2>Welcome to Santo Tomas National High School</h2>
+        <!-- CAMPUS NOTICE -->
+        <section class="campus-notice" id="about">
+
+            <h2>About Santo Tomas National High School</h2>
 
             <p class="section-description">
                 Welcome to STNHS! Discover school activities, programs,
                 announcements, and important updates for our students,
-                parents, teachers, and community.
+                parents, teachers, and community. This page brings key school
+                information together so visitors can find it easily.
             </p>
 
             <!-- NOTICE GRID -->
-            <div class="notices">
+            <div class="notices" id="noticeList">
 
                 <!-- NOTICE 1 -->
                 <article class="notice">
@@ -87,25 +96,27 @@
                 </article>
 
                 <!-- NOTICE 3 -->
-                <article class="notice">
+                <article class="notice" id="community">
                     <img src="images.jpg" alt="STNHS School Building">
 
                     <div class="notice-info">
                         <h3>School Community</h3>
                         <p>
                             Building a strong partnership among students,
-                            teachers, parents, and the community.
+                            teachers, parents, and the community through shared
+                            activities, communication, and support for learners.
                         </p>
                     </div>
                 </article>
 
                 <!-- NOTICE 4 -->
-                <article class="notice text-notice">
+                <article class="notice text-notice" id="program">
                     <div class="notice-info">
                         <h3>Academic Programs</h3>
                         <p>
-                            Learn about the academic programs and learning
-                            opportunities offered by STNHS.
+                            Explore learning opportunities at STNHS. Academic
+                            programs help students build knowledge, develop
+                            skills, and take part in school activities.
                         </p>
                     </div>
                 </article>
@@ -122,12 +133,13 @@
                 </article>
 
                 <!-- NOTICE 6 -->
-                <article class="notice text-notice">
+                <article class="notice text-notice" id="announcements">
                     <div class="notice-info">
                         <h3>School Announcements</h3>
                         <p>
-                            Check this section for important reminders
-                            and the latest school updates.
+                            Find reminders, event information, and other school
+                            updates here. Check this section regularly for new
+                            information from the school.
                         </p>
                     </div>
                 </article>
@@ -136,12 +148,13 @@
         </section>
 
         <!-- CONTACT FORM -->
-        <section class="content">
+        <section class="content" id="contact">
 
             <h2>Contact and Inquiries</h2>
 
             <p class="form-description">
-                Have a question or concern? Send your message below.
+                Have a question or concern? Enter a subject and message below
+                to prepare your inquiry for the school.
             </p>
 
             <form action="#" method="post">
@@ -174,9 +187,14 @@
     </main>
 
     <!-- DEADLINES SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="deadlines">
 
         <h2>Important School Dates</h2>
+        <p class="form-description">
+            Check this schedule for enrollment, school activities, project
+            submissions, and examination dates. Dates will be updated when
+            they are announced.
+        </p>
 
         <div class="table-container">
 

@@ -40,7 +40,6 @@ body {
         "footer";
 
     gap: 16px;
-    overflow-x: hidden;
 }
 
 img {
@@ -430,7 +429,7 @@ img {
     }
 
     .navbar {
-        flex: 1 1 100%;
+        flex: 1 1 500px;
     }
 
     .navbar ul {
