@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Web Programming learning journey and weekly submissions">
     <title>Web Programming Portfolio</title>
+
     <style>
         :root {
             --navy: #111827;
@@ -26,7 +28,12 @@
             margin: 0;
             display: grid;
             grid-template-rows: auto 1fr auto;
-            background: linear-gradient(145deg, #0d1421 0%, #182235 55%, #111827 100%);
+            background: linear-gradient(
+                145deg,
+                #0d1421 0%,
+                #182235 55%,
+                #111827 100%
+            );
             color: var(--text);
             font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
         }
@@ -118,7 +125,10 @@
             border: 1px solid var(--border);
             border-radius: 16px;
             text-decoration: none;
-            transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+            transition:
+                transform 180ms ease,
+                border-color 180ms ease,
+                background 180ms ease;
         }
 
         .week-card:hover,
@@ -184,69 +194,142 @@
                 padding: 44px 0;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .week-card {
+                transition: none;
+            }
+
+            .week-card:hover,
+            .week-card:focus-visible {
+                transform: none;
+            }
+        }
     </style>
 </head>
+
 <body>
+
     <header>
         <div class="brand">MY PORTFOLIO</div>
         <div class="course">WEB PROGRAMMING</div>
     </header>
 
     <main>
+
         <div class="eyebrow">LEARN • CREATE • DEVELOP</div>
+
         <h1>Web <span>Programming</span></h1>
-        <p class="subtitle">My Learning Journey &amp; Submissions</p>
+
+        <p class="subtitle">
+            My Learning Journey &amp; Submissions
+        </p>
+
         <p class="description">
             Explore my weekly activities and projects as I progress through
-            HTML, CSS, JavaScript, APIs, Node.js, and full-stack development.
+            HTML, CSS, JavaScript, APIs, Node.js, Express.js,
+            PostgreSQL, and full-stack development.
         </p>
 
         <ul class="week-list">
+
+            <!-- WEEK 1 -->
             <li>
                 <a class="week-card" href="week1/index.html">
                     <span class="week-number">01 / FIRST ACTIVITY</span>
                     <h2>Week 1</h2>
-                    <p>HTML fundamentals, semantic elements, tables, links, and forms.</p>
+                    <p>
+                        HTML fundamentals, semantic elements,
+                        tables, links, and forms.
+                    </p>
                     <span class="arrow" aria-hidden="true">↗</span>
                 </a>
             </li>
+
+            <!-- WEEK 2 -->
             <li>
                 <a class="week-card" href="week2/index.html">
                     <span class="week-number">02 / SECOND ACTIVITY</span>
                     <h2>Week 2</h2>
-                    <p>CSS fundamentals, variables, the box model, and typography.</p>
+                    <p>
+                        CSS fundamentals, variables,
+                        the box model, and typography.
+                    </p>
                     <span class="arrow" aria-hidden="true">↗</span>
                 </a>
             </li>
+
+            <!-- WEEK 3 -->
             <li>
                 <a class="week-card" href="week3/index.html">
                     <span class="week-number">03 / THIRD ACTIVITY</span>
                     <h2>Week 3</h2>
-                    <p>Flexbox, Grid, responsive design, and mobile-first layouts.</p>
+                    <p>
+                        Flexbox, Grid, responsive design,
+                        and mobile-first layouts.
+                    </p>
                     <span class="arrow" aria-hidden="true">↗</span>
                 </a>
             </li>
+
+            <!-- WEEK 4 -->
             <li>
                 <a class="week-card" href="week4/index.html">
                     <span class="week-number">04 / FOURTH ACTIVITY</span>
                     <h2>Week 4</h2>
-                    <p>HTTP inspection, ES6 JavaScript, DOM events, and interactions.</p>
+                    <p>
+                        HTTP inspection, ES6 JavaScript,
+                        DOM events, and interactions.
+                    </p>
                     <span class="arrow" aria-hidden="true">↗</span>
                 </a>
             </li>
+
+            <!-- WEEK 5 -->
             <li>
                 <a class="week-card" href="week5/index.html">
                     <span class="week-number">05 / FIFTH ACTIVITY</span>
                     <h2>Week 5</h2>
-                    <p>Public API fetching, loading states, Node.js, npm, and Git.</p>
+                    <p>
+                        Public API fetching, loading states,
+                        Node.js, npm, and Git.
+                    </p>
                     <span class="arrow" aria-hidden="true">↗</span>
                 </a>
             </li>
-        </ul>
-    </main>
 
+            <!-- WEEK 6 -->
+            <li>
+                <a class="week-card" href="week6/index.html">
+                    <span class="week-number">06 / SIXTH ACTIVITY</span>
+                    <h2>Week 6</h2>
+                    <p>
+                        Node.js, Express.js, REST APIs,
+                        CRUD operations, and server-side development.
+                    </p>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+
+            <!-- WEEK 7 -->
+            <li>
+                <a class="week-card" href="week7/index.html">
+                    <span class="week-number">07 / SEVENTH ACTIVITY</span>
+                    <h2>Week 7</h2>
+                    <p>
+                        Supabase, PostgreSQL database management,
+                        SQL queries, and database operations.
+                    </p>
+                    <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+            </li>
+
+        </ul>
+
+    </main>
     <footer>
         © 2026 Web Programming | Student Portfolio
     </footer>
+
 </body>
 </html>
