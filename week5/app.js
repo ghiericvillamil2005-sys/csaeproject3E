@@ -58,7 +58,57 @@ document.addEventListener("DOMContentLoaded", () => {
     const noticeList = document.getElementById("noticeList");
     const noticeForm = document.getElementById("noticeForm");
     const searchInput = document.getElementById("search");
-    const loginLink = document.querySelector(".navbar li:last-child a");
+    const categoryFilter = document.getElementById("announcementCategory");
+    const homeAnnouncementPreview = document.getElementById("homeAnnouncementPreview");
+    const authNavItem = document.getElementById("authNavItem");
+    const navToggle = document.getElementById("navToggle");
+    const mainNav = document.getElementById("mainNav");
+
+    if (navToggle && mainNav) {
+        navToggle.addEventListener("click", () => {
+            const isOpen = mainNav.classList.toggle("is-open");
+            navToggle.classList.toggle("is-open", isOpen);
+            navToggle.setAttribute("aria-expanded", String(isOpen));
+            navToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+        });
+
+        mainNav.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => {
+                mainNav.classList.remove("is-open");
+                navToggle.classList.remove("is-open");
+                navToggle.setAttribute("aria-expanded", "false");
+                navToggle.setAttribute("aria-label", "Open navigation");
+            });
+        });
+    }
+
+    const navigationLinks = Array.from(document.querySelectorAll(".navbar a[href^='#']")).filter(link =>
+        link.getAttribute("href") !== "#login"
+    );
+    const navigationSections = navigationLinks.map(link =>
+        document.querySelector(link.getAttribute("href"))
+    ).filter(Boolean);
+
+    if ("IntersectionObserver" in window && navigationSections.length > 0) {
+        const sectionObserver = new IntersectionObserver(entries => {
+            const visibleEntry = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+            if (!visibleEntry) return;
+
+            navigationLinks.forEach(link => {
+                const isActive = link.getAttribute("href") === `#${visibleEntry.target.id}`;
+                if (isActive) {
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            });
+        }, { rootMargin: "-20% 0px -65%", threshold: [0.1, 0.25, 0.5] });
+
+        navigationSections.forEach(section => sectionObserver.observe(section));
+    }
 
     /* ==========================================
        CAMPUS HIGHLIGHTS CAROUSEL
@@ -197,14 +247,11 @@ document.addEventListener("DOMContentLoaded", () => {
     ========================================== */
 
     // Keep older saved sample notices from reappearing after the list is cleared.
-    const defaultNotices = initialNotices.map((notice) => ({
-        ...notice,
-        date: new Date().toISOString()
-    }));
+    const defaultNotices = initialNotices.map((notice) => ({ ...notice }));
 
     // Load notices posted in this browser.
     let localNotices = loadNotices();
-    let notices = [...localNotices];
+    let notices = [...defaultNotices, ...localNotices];
 
     /* ==========================================
        LOAD NOTICES FROM STORAGE
@@ -273,6 +320,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const info = document.createElement("div");
             info.className = "notice-info";
 
+            const category = document.createElement("span");
+            category.className = "notice-category";
+            category.textContent = notice.category || "general";
+
             const title = document.createElement("h3");
             title.textContent = noticeTitle;
 
@@ -283,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
             date.className = "notice-date";
             date.textContent = formatDate(noticeDate);
 
-            info.append(title, message, date);
+            info.append(category, title, message, date);
             noticeBox.appendChild(info);
             noticeList.appendChild(noticeBox);
 
@@ -299,8 +350,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const date = new Date(dateValue);
 
-        if (isNaN(date.getTime())) {
-            return "Date unavailable";
+        if (!dateValue || isNaN(date.getTime())) {
+            return "Publication date not provided";
         }
 
         return date.toLocaleDateString(undefined, {
@@ -314,18 +365,52 @@ document.addEventListener("DOMContentLoaded", () => {
        SEARCH NOTICES
     ========================================== */
 
-    // Filter locally posted notices.
+    // Keep the home preview synchronized with the announcement board.
+    function renderHomeAnnouncementPreview() {
+        if (!homeAnnouncementPreview) return;
+
+        homeAnnouncementPreview.replaceChildren();
+        const latestNotices = [...notices]
+            .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+            .slice(0, 3);
+
+        if (latestNotices.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "empty-message";
+            emptyMessage.textContent = "No announcements have been posted yet.";
+            homeAnnouncementPreview.appendChild(emptyMessage);
+            return;
+        }
+
+        latestNotices.forEach(notice => {
+            const item = document.createElement("article");
+            item.className = "preview-card";
+            const title = document.createElement("h4");
+            title.textContent = notice.title;
+            const summary = document.createElement("p");
+            summary.textContent = notice.message;
+            const date = document.createElement("small");
+            date.textContent = formatDate(notice.date);
+            item.append(title, summary, date);
+            homeAnnouncementPreview.appendChild(item);
+        });
+    }
+
+    // Filter notices using both the text query and selected category.
     function renderNotices() {
         const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        const selectedCategory = categoryFilter ? categoryFilter.value : "all";
         const filteredNotices = notices.filter((notice) =>
-            notice.title.toLowerCase().includes(searchTerm) ||
-            notice.message.toLowerCase().includes(searchTerm)
+            (selectedCategory === "all" || (notice.category || "general") === selectedCategory) &&
+            (notice.title.toLowerCase().includes(searchTerm) ||
+             notice.message.toLowerCase().includes(searchTerm))
         );
-        const emptyMessage = searchTerm
-            ? "No notices found."
+        const emptyMessage = searchTerm || selectedCategory !== "all"
+            ? "No announcements match these filters."
             : "No announcements yet. Use the form below to add one.";
 
         displayNotices(filteredNotices, emptyMessage);
+        renderHomeAnnouncementPreview();
     }
 
     // Filter notices whenever the search field changes.
@@ -335,6 +420,10 @@ document.addEventListener("DOMContentLoaded", () => {
             renderNotices();
         });
 
+    }
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", renderNotices);
     }
 
     /* ==========================================
@@ -350,6 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const titleInput = document.getElementById("title");
             const messageInput = document.getElementById("message");
+            const categoryInput = document.getElementById("noticeCategory");
 
             const title = titleInput.value.trim();
             const message = messageInput.value.trim();
@@ -363,6 +453,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 id: Date.now(),
                 title: title,
                 message: message,
+                category: categoryInput ? categoryInput.value : "general",
                 date: new Date().toISOString()
             };
 
@@ -370,13 +461,16 @@ document.addEventListener("DOMContentLoaded", () => {
             notices.unshift(newNotice);
 
             saveNotices();
-            renderNotices();
-
             noticeForm.reset();
 
             if (searchInput) {
                 searchInput.value = "";
             }
+            if (categoryFilter) {
+                categoryFilter.value = "all";
+            }
+
+            renderNotices();
 
             showToast("Notice posted successfully!");
 
@@ -514,9 +608,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 </p>
 
                 <p class="demo-credentials">
-                    Demo account:<br>
-                    <strong>student@campus.edu</strong><br>
-                    <strong>campus123</strong>
+                    Educational demonstration: use a fictional account and
+                    never store real passwords or sensitive information.
                 </p>
             </div>
 
@@ -538,6 +631,16 @@ document.addEventListener("DOMContentLoaded", () => {
                         placeholder="Enter your full name"
                         autocomplete="name"
                         maxlength="100"
+                        required
+                    >
+
+                    <label for="signupUsername">Username</label>
+                    <input
+                        type="text"
+                        id="signupUsername"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        maxlength="30"
                         required
                     >
 
@@ -582,7 +685,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     Already have an account?
                     <button type="button" id="backToLogin" class="auth-switch">Log in</button>
                 </p>
-                <p class="signup-notice">Account registration is not enabled yet.</p>
+                <p class="signup-notice">
+                    Educational demo only. Do not use real passwords or sensitive information.
+                </p>
             </div>
         </div>
     `;
@@ -613,12 +718,62 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("showSignup").addEventListener("click", showSignupView);
     document.getElementById("backToLogin").addEventListener("click", showLoginView);
 
+    function loadAccounts() {
+        try {
+            const savedAccounts = localStorage.getItem("campusAccounts");
+            if (savedAccounts === null) return [];
+            const parsed = JSON.parse(savedAccounts);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            console.warn("Unable to read registered accounts:", error);
+            return [];
+        }
+    }
+
+    function saveAccounts(accounts) {
+        try {
+            localStorage.setItem("campusAccounts", JSON.stringify(accounts));
+            return true;
+        } catch (error) {
+            console.warn("Unable to save registered accounts:", error);
+            return false;
+        }
+    }
+
     signupForm.addEventListener("submit", event => {
         event.preventDefault();
 
+        const fullName = document.getElementById("signupName").value.trim();
+        const username = document.getElementById("signupUsername").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
         const password = document.getElementById("signupPassword").value;
         const confirmPassword = document.getElementById("signupConfirmPassword").value;
         const signupMessage = document.getElementById("signupMessage");
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!fullName || !username || !email || !password || !confirmPassword) {
+            signupMessage.textContent = "Please complete all required fields.";
+            signupMessage.className = "login-message error";
+            return;
+        }
+
+        if (!emailPattern.test(email)) {
+            signupMessage.textContent = "Enter a valid email address.";
+            signupMessage.className = "login-message error";
+            return;
+        }
+
+        if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) {
+            signupMessage.textContent = "Username must be 3–30 letters, numbers, dots, underscores, or hyphens.";
+            signupMessage.className = "login-message error";
+            return;
+        }
+
+        if (password.length < 8) {
+            signupMessage.textContent = "Password must be at least 8 characters.";
+            signupMessage.className = "login-message error";
+            return;
+        }
 
         if (password !== confirmPassword) {
             signupMessage.textContent = "Passwords do not match.";
@@ -626,8 +781,48 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        signupMessage.textContent = "Account creation is not connected yet. Please contact the STNHS school office.";
-        signupMessage.className = "login-message";
+        const accounts = loadAccounts();
+        const normalizedUsername = username.toLowerCase();
+        const normalizedEmail = email.toLowerCase();
+
+        if (accounts.some(account =>
+            account.username.toLowerCase() === normalizedUsername
+        )) {
+            signupMessage.textContent = "That username is already registered.";
+            signupMessage.className = "login-message error";
+            return;
+        }
+
+        if (accounts.some(account =>
+            account.email.toLowerCase() === normalizedEmail
+        )) {
+            signupMessage.textContent = "That email is already registered.";
+            signupMessage.className = "login-message error";
+            return;
+        }
+
+        accounts.push({
+            id: Date.now(),
+            fullName,
+            username,
+            email,
+            password,
+            createdAt: new Date().toISOString(),
+            avatar: "🎓",
+            role: "Student demonstration account"
+        });
+
+        if (!saveAccounts(accounts)) {
+            signupMessage.textContent = "Unable to save the account in this browser.";
+            signupMessage.className = "login-message error";
+            return;
+        }
+
+        signupMessage.textContent = "Account created successfully. You can now log in.";
+        signupMessage.className = "login-message success";
+        showToast("Demonstration account created!");
+        signupForm.reset();
+        window.setTimeout(showLoginView, 700);
     });
 
     /* ==========================================
@@ -663,18 +858,194 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    if (loginLink) {
-
-        loginLink.href = "#login";
-
-        loginLink.addEventListener("click", event => {
-
-            event.preventDefault();
-            openLogin();
-
-        });
-
+    function loadSession() {
+        try {
+            const savedSession = sessionStorage.getItem("campusSession");
+            return savedSession ? JSON.parse(savedSession) : null;
+        } catch (error) {
+            console.warn("Unable to read login session:", error);
+            return null;
+        }
     }
+
+    const profileSection = document.getElementById("profile");
+    const profileForm = document.getElementById("profileForm");
+    const profileStatus = document.getElementById("profileStatus");
+    const avatarOptions = ["🎓", "📚", "🌟", "🌿", "🙂"];
+
+    function getCurrentAccount() {
+        const session = loadSession();
+        return session ? loadAccounts().find(account => account.id === session.id) || null : null;
+    }
+
+    function showProfileStatus(message, isError) {
+        profileStatus.textContent = message;
+        profileStatus.className = `form-status${isError ? " error" : " success"}`;
+    }
+
+    function populateProfile(account) {
+        document.getElementById("profileAvatar").textContent = account.avatar || "🎓";
+        document.getElementById("profileName").textContent = account.fullName;
+        document.getElementById("profileUsername").textContent = account.username;
+        document.getElementById("profileEmail").textContent = account.email;
+        document.getElementById("profileRole").textContent =
+            account.role || "Student demonstration account";
+        const createdAt = account.createdAt ? new Date(account.createdAt) : null;
+        document.getElementById("profileCreated").textContent =
+            createdAt && !isNaN(createdAt.getTime())
+                ? formatDate(createdAt.toISOString())
+                : "Not available";
+        document.getElementById("profileNameInput").value = account.fullName;
+        document.getElementById("profileUsernameInput").value = account.username;
+        document.getElementById("profileEmailInput").value = account.email;
+        document.getElementById("profileAvatarInput").value =
+            avatarOptions.includes(account.avatar) ? account.avatar : "🎓";
+        profileStatus.textContent = "";
+    }
+
+    function closeMobileNavigation() {
+        if (!navToggle || !mainNav) return;
+        mainNav.classList.remove("is-open");
+        navToggle.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+        navToggle.setAttribute("aria-label", "Open navigation");
+    }
+
+    function logout() {
+        try {
+            sessionStorage.removeItem("campusSession");
+        } catch (error) {
+            console.warn("Unable to clear login session:", error);
+            showToast("Unable to log out of this browser session.");
+            return;
+        }
+
+        updateSessionUI();
+        closeMobileNavigation();
+        showToast("You have logged out.");
+    }
+
+    function updateSessionUI() {
+        if (!authNavItem) return;
+
+        const account = getCurrentAccount();
+        profileSection.hidden = !account;
+
+        if (account) {
+            populateProfile(account);
+            authNavItem.innerHTML = `
+                <div class="account-nav">
+                    <button type="button" class="profile-menu-trigger" id="profileMenuTrigger" aria-expanded="false" aria-controls="profileMenu">
+                        <span class="nav-avatar" id="navAvatar" aria-hidden="true"></span>
+                        <span class="nav-user-name" id="navUserName"></span>
+                        <span aria-hidden="true">▾</span>
+                    </button>
+                    <div class="profile-menu" id="profileMenu" hidden>
+                        <a href="#profile">Profile</a>
+                        <a href="#accountDetails">My Account</a>
+                        <button type="button" id="logoutButton">Logout</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("navAvatar").textContent =
+                avatarOptions.includes(account.avatar) ? account.avatar : "🎓";
+            document.getElementById("navUserName").textContent = account.fullName;
+
+            const menuTrigger = document.getElementById("profileMenuTrigger");
+            const profileMenu = document.getElementById("profileMenu");
+            menuTrigger.addEventListener("click", () => {
+                const isOpen = menuTrigger.getAttribute("aria-expanded") === "true";
+                menuTrigger.setAttribute("aria-expanded", String(!isOpen));
+                profileMenu.hidden = isOpen;
+            });
+            profileMenu.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", () => {
+                    profileMenu.hidden = true;
+                    menuTrigger.setAttribute("aria-expanded", "false");
+                    closeMobileNavigation();
+                });
+            });
+            document.getElementById("logoutButton").addEventListener("click", logout);
+            document.getElementById("profileLogout").addEventListener("click", logout);
+        } else {
+            authNavItem.innerHTML = '<a href="#login" id="loginLink" class="nav-link login-link">LOG IN</a>';
+            document.getElementById("loginLink").addEventListener("click", event => {
+                event.preventDefault();
+                openLogin();
+            });
+        }
+    }
+
+    updateSessionUI();
+
+    const contactForm = document.getElementById("contactForm");
+    if (contactForm) {
+        contactForm.addEventListener("submit", event => {
+            event.preventDefault();
+            document.getElementById("contactFormStatus").textContent =
+                "Your inquiry is valid, but this demonstration does not send or store it. Please submit it through a verified STNHS contact channel.";
+        });
+    }
+
+    profileForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const account = getCurrentAccount();
+        if (!account) {
+            updateSessionUI();
+            return;
+        }
+
+        const fullName = document.getElementById("profileNameInput").value.trim();
+        const username = document.getElementById("profileUsernameInput").value.trim();
+        const email = document.getElementById("profileEmailInput").value.trim();
+        const avatar = document.getElementById("profileAvatarInput").value;
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const usernamePattern = /^[A-Za-z0-9._-]{3,30}$/;
+
+        if (!fullName || fullName.length > 100) {
+            showProfileStatus("Enter a name between 1 and 100 characters.", true);
+            return;
+        }
+        if (!usernamePattern.test(username)) {
+            showProfileStatus("Username must be 3–30 letters, numbers, dots, underscores, or hyphens.", true);
+            return;
+        }
+        if (!emailPattern.test(email)) {
+            showProfileStatus("Enter a valid email address.", true);
+            return;
+        }
+        if (!avatarOptions.includes(avatar)) {
+            showProfileStatus("Choose one of the available avatars.", true);
+            return;
+        }
+
+        const accounts = loadAccounts();
+        const duplicate = accounts.some(item => item.id !== account.id && (
+            item.username.toLowerCase() === username.toLowerCase() ||
+            item.email.toLowerCase() === email.toLowerCase()
+        ));
+        if (duplicate) {
+            showProfileStatus("That username or email is already in use.", true);
+            return;
+        }
+
+        const accountIndex = accounts.findIndex(item => item.id === account.id);
+        accounts[accountIndex] = { ...account, fullName, username, email, avatar };
+        if (!saveAccounts(accounts)) {
+            showProfileStatus("Unable to save profile changes in this browser.", true);
+            return;
+        }
+
+        updateSessionUI();
+        showProfileStatus("Your profile changes have been saved.", false);
+        showToast("Profile updated.");
+    });
+
+    document.getElementById("cancelProfileEdit").addEventListener("click", () => {
+        const account = getCurrentAccount();
+        if (account) populateProfile(account);
+    });
 
     document.querySelector(".close-login").addEventListener("click", closeLogin);
 
@@ -784,10 +1155,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* ==========================================
-       DEMO LOGIN
+       DEMONSTRATION ACCOUNT LOGIN
     ========================================== */
 
-    // Validate credentials against the demonstration account.
+    // Validate credentials against browser-stored demonstration accounts.
     const loginForm = document.getElementById("loginForm");
 
     loginForm.addEventListener("submit", event => {
@@ -797,38 +1168,39 @@ document.addEventListener("DOMContentLoaded", () => {
         const username = document.getElementById("loginUsername").value.trim();
         const password = passwordInput.value;
         const loginMessage = document.getElementById("loginMessage");
+        const normalizedIdentity = username.toLowerCase();
+        const accounts = loadAccounts();
+        const account = accounts.find((item) =>
+            (item.username.toLowerCase() === normalizedIdentity ||
+             item.email.toLowerCase() === normalizedIdentity) &&
+            item.password === password
+        );
 
-        // DEMONSTRATION ACCOUNT ONLY
-        const demoUsername = "student@campus.edu";
-        const demoPassword = "campus123";
-
-        if (
-            username.toLowerCase() === demoUsername &&
-            password === demoPassword
-        ) {
-
-            loginMessage.textContent = "Login successful!";
-            loginMessage.className = "login-message success";
-
-            try {
-                sessionStorage.setItem("campusLoggedIn", "true");
-            } catch (error) {
-                console.warn("Unable to save login session:", error);
-            }
-
-            setTimeout(() => {
-
-                closeLogin();
-                showToast("Welcome to the STNHS Campus Portal!");
-
-            }, 500);
-
-        } else {
-
-            loginMessage.textContent = "Incorrect username or password.";
+        if (!account) {
+            loginMessage.textContent = "Incorrect username, email, or password.";
             loginMessage.className = "login-message error";
-
+            return;
         }
+
+        loginMessage.textContent = "Login successful!";
+        loginMessage.className = "login-message success";
+
+        try {
+            sessionStorage.setItem("campusSession", JSON.stringify({
+                id: account.id
+            }));
+        } catch (error) {
+            console.warn("Unable to save login session:", error);
+            loginMessage.textContent = "Unable to start this browser session.";
+            loginMessage.className = "login-message error";
+            return;
+        }
+
+        setTimeout(() => {
+            closeLogin();
+            updateSessionUI();
+            showToast(`Welcome, ${account.fullName}!`);
+        }, 500);
 
     });
 

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Week 7 notices table structure and sample database rows for the STNHS Campus Portal.">
+    <title>Notices Database | STNHS Campus Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <img src="logo.jpg" alt="Campus Logo" class="campus-logo">
+            <div class="logo-text">
+                <h1>Santo Tomas National High School</h1>
+                <p>STNHS Campus Portal</p>
+            </div>
+        </div>
+
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="navbar" id="mainNav" aria-label="Main navigation">
+            <ul>
+                <li><a href="index.html#announcements" class="nav-link">NOTICES</a></li>
+                <li><a href="index.html#deadlines" class="nav-link">ENROLLMENT</a></li>
+                <li><a href="index.html#community" class="nav-link">POST A NOTICE</a></li>
+                <li><a href="database.html" class="nav-link" aria-current="page">DATABASE</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="database-main">
+        <section class="content database-intro" aria-labelledby="databaseTitle">
+            <p class="section-eyebrow">CSAE 104 | WEEK 7</p>
+            <h1 id="databaseTitle">Notices table reference</h1>
+            <p class="section-description">
+                This page summarizes the PostgreSQL table described in
+                <code>queries.sql</code> and shows its example rows.
+            </p>
+            <div class="database-status">
+                <span>Notice board storage</span>
+                <strong>Week 6 in-memory API</strong>
+                <p>The website has not connected this database table yet. These details are a static learning reference, not live Supabase data.</p>
+            </div>
+        </section>
+
+        <section class="content database-section" aria-labelledby="columnsTitle">
+            <h2 id="columnsTitle">Table structure</h2>
+            <div class="database-table-wrap">
+                <table class="database-table">
+                    <caption>Columns and rules defined for <code>public.notices</code></caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Column</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Rule</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">id</th>
+                            <td>SERIAL</td>
+                            <td>Primary key; generated from a sequence.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">title</th>
+                            <td>VARCHAR(120)</td>
+                            <td>Required; cannot be blank after trimming spaces.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">message</th>
+                            <td>TEXT</td>
+                            <td>Required.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">pinned</th>
+                            <td>BOOLEAN</td>
+                            <td>Required; defaults to <code>false</code>.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">created_at</th>
+                            <td>TIMESTAMPTZ</td>
+                            <td>Required; defaults to <code>now()</code>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="database-note">Row-level security is enabled by the SQL script. No public client policies are added.</p>
+        </section>
+
+        <section class="content database-section" aria-labelledby="sampleRowsTitle">
+            <h2 id="sampleRowsTitle">Example rows</h2>
+            <p class="section-description">These are the four example records inserted by the SQL script, before its update and delete practice queries.</p>
+            <div class="database-table-wrap">
+                <table class="database-table">
+                    <caption>Example notices from the initial INSERT</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Message</th>
+                            <th scope="col">Pinned</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">1</th>
+                            <td>Library hours extended</td>
+                            <td>Open until 9 PM.</td>
+                            <td>No</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2</th>
+                            <td>Foundation Day program</td>
+                            <td>Gym, 8 AM.</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">3</th>
+                            <td>Enrollment deadline</td>
+                            <td>Submit forms by Friday.</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">4</th>
+                            <td>Lost umbrella</td>
+                            <td>Found near Room 102.</td>
+                            <td>No</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="database-note">PostgreSQL supplies the IDs and timestamps. The rows on this page are typed-in examples and are not read from the database.</p>
+        </section>
+
+        <section class="content database-section" aria-labelledby="exerciseTitle">
+            <h2 id="exerciseTitle">SQL practice</h2>
+            <ul class="database-list">
+                <li>Use <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, and <code>ILIKE</code> to read and search notices.</li>
+                <li>Change a notice with <code>UPDATE</code> and remove one with <code>DELETE</code>.</li>
+                <li>Try the commented invalid inserts individually to observe the required-title constraints.</li>
+                <li>Row-level security is enabled here; the board will connect to PostgreSQL in a later lab.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <h2>Santo Tomas National High School</h2>
+        <p>STNHS Campus Portal | Week 7 database reference</p>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById("navToggle");
+        const mainNav = document.getElementById("mainNav");
+
+        navToggle.addEventListener("click", () => {
+            const isOpen = mainNav.classList.toggle("is-open");
+            navToggle.setAttribute("aria-expanded", String(isOpen));
+            navToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+        });
+
+        mainNav.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                mainNav.classList.remove("is-open");
+                navToggle.setAttribute("aria-expanded", "false");
+                navToggle.setAttribute("aria-label", "Open navigation");
+            });
+        });
+    </script>
+</body>
+</html>
